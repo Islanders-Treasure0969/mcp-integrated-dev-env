@@ -1,0 +1,49 @@
+version: 2
+updates:
+  # GitHub Actions の依存関係を更新
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    labels:
+      - "dependencies"
+      - "github-actions"
+    assignees:
+      - "data-team"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
+  # Terraform の依存関係を更新
+  - package-ecosystem: "terraform"
+    directory: "/terraform"
+    schedule:
+      interval: "weekly"
+      day: "tuesday"
+      time: "09:00"
+    labels:
+      - "dependencies"
+      - "terraform"
+    assignees:
+      - "data-team"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
+  # Python 依存関係の更新（dbt用）
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "wednesday"
+      time: "09:00"
+    labels:
+      - "dependencies"
+      - "python"
+    assignees:
+      - "data-team"
+    commit-message:
+      prefix: "chore"
+      include: "scope"

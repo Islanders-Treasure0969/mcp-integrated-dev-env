@@ -1,0 +1,44 @@
+{
+  "mcpServers": {
+    "dbt-mcp": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "{{PROJECT_ROOT}}/.mcp/.env",
+        "dbt-mcp"
+      ],
+      "description": "dbtプロジェクトの統合とlineage管理",
+      "category": "data"
+    },
+    "postgres": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "{{PROJECT_ROOT}}/.mcp/.env",
+        "mcp-server-postgres"
+      ],
+      "description": "PostgreSQLデータベース操作",
+      "category": "data"
+    },
+    "sqlite": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "{{PROJECT_ROOT}}/.mcp/.env",
+        "mcp-server-sqlite"
+      ],
+      "description": "SQLiteデータベース操作",
+      "category": "data"
+    },
+    "google-drive": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "{{PROJECT_ROOT}}/.mcp/.env",
+        "mcp-server-google-drive"
+      ],
+      "description": "Google Driveファイル管理",
+      "category": "storage"
+    }
+  }
+}

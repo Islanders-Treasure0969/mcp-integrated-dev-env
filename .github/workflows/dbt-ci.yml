@@ -1,0 +1,207 @@
+name: 'dbt CI/CD'
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'dbt/**'
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'dbt/**'
+  workflow_dispatch:
+
+env:
+  DBT_VERSION: '1.7.0'
+  PYTHON_VERSION: '3.11'
+
+jobs:
+  dbt-check:
+    name: 'dbt Check'
+    runs-on: ubuntu-latest
+    
+    defaults:
+      run:
+        working-directory: dbt
+    
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        
+    - name: Install dbt
+      run: |
+        pip install dbt-snowflake==${{ env.DBT_VERSION }}
+        pip install dbt-coverage
+        
+    - name: Create profiles directory
+      run: mkdir -p ~/.dbt
+      
+    - name: Create dbt profiles.yml
+      run: |
+        cat > ~/.dbt/profiles.yml << EOF
+        mcp_integration:
+          outputs:
+            ci:
+              type: snowflake
+              account: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+              user: ${{ secrets.SNOWFLAKE_USER }}
+              password: ${{ secrets.SNOWFLAKE_PASSWORD }}
+              role: ${{ secrets.SNOWFLAKE_ROLE }}
+              database: ${{ secrets.SNOWFLAKE_DATABASE }}
+              warehouse: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
+              schema: dbt_ci_${{ github.run_id }}
+              threads: 4
+              client_session_keep_alive: False
+              query_tag: dbt-ci
+          target: ci
+        EOF
+        
+    - name: Install dbt dependencies
+      run: dbt deps
+      
+    - name: Debug dbt connection
+      run: dbt debug
+      
+    - name: Check dbt parsing
+      run: dbt parse
+      
+    - name: Run dbt seeds
+      if: github.event_name == 'pull_request'
+      run: dbt seed --target ci
+      
+    - name: Run dbt models
+      if: github.event_name == 'pull_request'
+      run: dbt run --target ci
+      
+    - name: Run dbt tests
+      if: github.event_name == 'pull_request'
+      run: dbt test --target ci
+      
+    - name: Generate dbt docs
+      if: github.event_name == 'pull_request'
+      run: dbt docs generate --target ci
+      
+    - name: Check model coverage
+      if: github.event_name == 'pull_request'
+      run: |
+        dbt-coverage compute doc --cov-report coverage-doc.json
+        dbt-coverage compute test --cov-report coverage-test.json
+      continue-on-error: true
+      
+    - name: Upload dbt artifacts
+      if: github.event_name == 'pull_request'
+      uses: actions/upload-artifact@v4
+      with:
+        name: dbt-artifacts
+        path: |
+          dbt/target/
+          dbt/coverage-*.json
+          
+    - name: Cleanup CI schema
+      if: always() && github.event_name == 'pull_request'
+      run: |
+        dbt run-operation drop_schema --args "{schema_name: dbt_ci_${{ github.run_id }}}" --target ci
+      continue-on-error: true
+      
+    - name: Comment PR with results
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v7
+      with:
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        script: |
+          const output = `#### dbt Check Results 📊
+          
+          ✅ **dbt parse**: Successful
+          ✅ **dbt run**: Successful  
+          ✅ **dbt test**: Successful
+          ✅ **dbt docs**: Generated
+          
+          📈 **Model Coverage**: Check artifacts for detailed coverage report
+          
+          *Pusher: @${{ github.actor }}, Action: \`${{ github.event_name }}\`*`;
+          
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: output
+          })
+
+  dbt-deploy:
+    name: 'dbt Deploy'
+    runs-on: ubuntu-latest
+    needs: dbt-check
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: production
+    
+    defaults:
+      run:
+        working-directory: dbt
+    
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        
+    - name: Install dbt
+      run: pip install dbt-snowflake==${{ env.DBT_VERSION }}
+      
+    - name: Create profiles directory
+      run: mkdir -p ~/.dbt
+      
+    - name: Create dbt profiles.yml
+      run: |
+        cat > ~/.dbt/profiles.yml << EOF
+        mcp_integration:
+          outputs:
+            prod:
+              type: snowflake
+              account: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+              user: ${{ secrets.SNOWFLAKE_USER }}
+              password: ${{ secrets.SNOWFLAKE_PASSWORD }}
+              role: ${{ secrets.SNOWFLAKE_ROLE }}
+              database: ${{ secrets.SNOWFLAKE_DATABASE }}
+              warehouse: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
+              schema: ${{ secrets.SNOWFLAKE_SCHEMA }}
+              threads: 8
+              client_session_keep_alive: False
+              query_tag: dbt-prod
+          target: prod
+        EOF
+        
+    - name: Install dbt dependencies
+      run: dbt deps
+      
+    - name: Debug dbt connection
+      run: dbt debug
+      
+    - name: Run dbt seeds
+      run: dbt seed --target prod
+      
+    - name: Run dbt models
+      run: dbt run --target prod
+      
+    - name: Run dbt tests
+      run: dbt test --target prod
+      
+    - name: Generate dbt docs
+      run: dbt docs generate --target prod
+      
+    - name: Upload production artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: dbt-prod-artifacts
+        path: dbt/target/

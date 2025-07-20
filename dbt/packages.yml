@@ -1,0 +1,16 @@
+packages:
+  # dbt Utilsパッケージ - 便利なマクロとテスト
+  - package: dbt-labs/dbt_utils
+    version: 1.1.1
+    
+  # dbt Expectationsパッケージ - 高度なテスト機能
+  - package: calogica/dbt_expectations
+    version: 0.10.1
+    
+  # Snowflake Utilsパッケージ - Snowflake特化のユーティリティ
+  - package: dbt-labs/snowflake_utils
+    version: 0.2.0
+    
+  # Audit Helperパッケージ - モデル比較とバリデーション
+  - package: dbt-labs/audit_helper
+    version: 0.9.0

@@ -1,0 +1,11 @@
+# AWS設定
+aws_region = "us-east-1"
+
+# プロジェクト設定
+environment  = "dev"
+project_name = "mcp-integration"
+owner        = "data-team"
+
+# Snowflake設定
+snowflake_aws_account_id = "066084966145"  # Snowflake標準AWSアカウントID
+snowflake_external_id    = "your-snowflake-external-id"

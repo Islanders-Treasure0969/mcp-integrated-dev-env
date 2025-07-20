@@ -1,0 +1,30 @@
+{
+  "mcpServers": {
+    "puppeteer": {
+      "command": "uvx",
+      "args": ["mcp-server-puppeteer"],
+      "description": "Webスクレイピング、UI自動化、テスト",
+      "category": "testing"
+    },
+    "postgres": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "{{PROJECT_ROOT}}/.mcp/.env",
+        "mcp-server-postgres"
+      ],
+      "description": "アプリケーションデータベース操作",
+      "category": "database"
+    },
+    "sqlite": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "{{PROJECT_ROOT}}/.mcp/.env",
+        "mcp-server-sqlite"
+      ],
+      "description": "軽量データベース操作",
+      "category": "database"
+    }
+  }
+}

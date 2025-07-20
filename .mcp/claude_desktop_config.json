@@ -1,0 +1,68 @@
+{
+  "mcpServers": {
+    "aws-mcp": {
+      "command": "uvx",
+      "args": ["aws-mcp"]
+    },
+    "terraform-mcp": {
+      "command": "uvx", 
+      "args": ["terraform-mcp"]
+    },
+    "dbt-mcp": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "/Users/iwashita/開発/ai_agent/dev-project/.mcp/.env",
+        "dbt-mcp"
+      ]
+    },
+    "puppeteer": {
+      "command": "uvx",
+      "args": ["mcp-server-puppeteer"]
+    },
+    "slack": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "/Users/iwashita/開発/ai_agent/dev-project/.mcp/.env",
+        "mcp-server-slack"
+      ]
+    },
+    "github": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "/Users/iwashita/開発/ai_agent/dev-project/.mcp/.env",
+        "mcp-server-github"
+      ]
+    },
+    "postgres": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "/Users/iwashita/開発/ai_agent/dev-project/.mcp/.env",
+        "mcp-server-postgres"
+      ]
+    },
+    "google-drive": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "/Users/iwashita/開発/ai_agent/dev-project/.mcp/.env",
+        "mcp-server-google-drive"
+      ]
+    },
+    "filesystem": {
+      "command": "uvx",
+      "args": ["mcp-server-filesystem", "/Users/iwashita/開発/ai_agent/dev-project"]
+    },
+    "sqlite": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "/Users/iwashita/開発/ai_agent/dev-project/.mcp/.env",
+        "mcp-server-sqlite"
+      ]
+    }
+  }
+}

@@ -1,0 +1,89 @@
+# dbt Project Configuration
+
+name: 'mcp_integration'
+version: '1.0.0'
+config-version: 2
+
+# This setting configures which "profile" dbt uses for this project.
+profile: 'mcp_integration'
+
+# These configurations specify where dbt should look for different types of files.
+model-paths: ["models"]
+analysis-paths: ["analyses"] 
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Model configurations
+models:
+  mcp_integration:
+    # Snowflakeマテリアライゼーション設定
+    +materialized: view
+    +on_schema_change: "fail"
+    
+    # ステージング層
+    staging:
+      +materialized: view
+      +docs:
+        node_color: "lightblue"
+    
+    # 中間層
+    intermediate:
+      +materialized: ephemeral
+      +docs:
+        node_color: "orange"
+    
+    # マート層
+    marts:
+      +materialized: table
+      +docs:
+        node_color: "green"
+      
+      # コア業務ドメイン
+      core:
+        +materialized: table
+        +cluster_by: ["created_at"]
+      
+      # 財務ドメイン
+      finance:
+        +materialized: table
+
+# Seeds configurations
+seeds:
+  mcp_integration:
+    +quote_columns: false
+
+# Snapshots configurations  
+snapshots:
+  mcp_integration:
+    +target_schema: snapshots
+    +strategy: timestamp
+    +updated_at: updated_at
+
+# Test configurations
+tests:
+  +store_failures: true
+  +severity: warn
+
+# Documentation configurations
+docs:
+  generate: true
+
+# Variable definitions
+vars:
+  # デフォルト設定
+  start_date: '2024-01-01'
+  end_date: '2024-12-31'
+  
+  # Snowflake設定
+  snowflake_warehouse: 'COMPUTE_WH'
+  
+  # 環境別設定
+  dev_schema_suffix: '_dev'
+  staging_schema_suffix: '_staging'
+  prod_schema_suffix: ''

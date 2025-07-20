@@ -1,0 +1,48 @@
+{
+  "mcpServers": {
+    "aws-mcp": {
+      "command": "uvx",
+      "args": ["aws-mcp"],
+      "description": "AWS リソース管理とインフラ操作",
+      "category": "infrastructure"
+    },
+    "terraform-mcp": {
+      "command": "uvx", 
+      "args": ["terraform-mcp"],
+      "description": "インフラ設定とセキュリティスキャン",
+      "category": "infrastructure"
+    },
+    "github": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "~/.config/mcp/.env",
+        "mcp-server-github"
+      ],
+      "description": "コード管理、Issue/PR操作",
+      "category": "development"
+    },
+    "slack": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "~/.config/mcp/.env",
+        "mcp-server-slack"
+      ],
+      "description": "チーム コミュニケーション自動化",
+      "category": "communication"
+    },
+    "puppeteer": {
+      "command": "uvx",
+      "args": ["mcp-server-puppeteer"],
+      "description": "Webスクレイピング、UI自動化",
+      "category": "automation"
+    },
+    "filesystem": {
+      "command": "uvx",
+      "args": ["mcp-server-filesystem", "{{PROJECT_ROOT}}"],
+      "description": "ローカルファイル操作",
+      "category": "utility"
+    }
+  }
+}

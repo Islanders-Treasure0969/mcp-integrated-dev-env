@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "sqlite": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "{{PROJECT_ROOT}}/.mcp/.env",
+        "mcp-server-sqlite"
+      ],
+      "description": "軽量データベース操作",
+      "category": "utility"
+    }
+  }
+}

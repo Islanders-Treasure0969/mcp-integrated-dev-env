@@ -1,0 +1,40 @@
+{
+  "mcpServers": {
+    "postgres": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "{{PROJECT_ROOT}}/.mcp/.env",
+        "mcp-server-postgres"
+      ],
+      "description": "分析用データベース操作",
+      "category": "data"
+    },
+    "sqlite": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "{{PROJECT_ROOT}}/.mcp/.env",
+        "mcp-server-sqlite"
+      ],
+      "description": "軽量データ分析",
+      "category": "data"
+    },
+    "google-drive": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        "{{PROJECT_ROOT}}/.mcp/.env",
+        "mcp-server-google-drive"
+      ],
+      "description": "データセット・結果ファイル管理",
+      "category": "storage"
+    },
+    "puppeteer": {
+      "command": "uvx",
+      "args": ["mcp-server-puppeteer"],
+      "description": "Webデータ収集",
+      "category": "data-collection"
+    }
+  }
+}

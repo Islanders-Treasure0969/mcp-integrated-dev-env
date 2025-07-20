@@ -1,0 +1,87 @@
+# MCP統合開発環境用 .gitignore
+
+# 環境変数・機密情報
+.env
+.env.local
+.env.*.local
+*.env
+.mcp/.env
+
+# ログファイル
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# データベース
+*.db
+*.sqlite
+*.sqlite3
+data.db
+
+# 一時ファイル
+tmp/
+temp/
+.tmp/
+.temp/
+
+# OS生成ファイル
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# エディタ・IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+
+# AWS・クラウド
+.aws/
+*.pem
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+terraform.tfvars
+
+# バックアップファイル
+*.backup
+*.bak
+*.old
+
+# 出力ファイル
+dist/
+build/
+out/
+coverage/
+
+# MCPサーバー固有
+.mcp/cache/
+.mcp/logs/
